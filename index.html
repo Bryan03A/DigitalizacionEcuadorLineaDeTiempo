@@ -1,0 +1,403 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Digitalización en Ecuador - UCE</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap');
+        
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            scroll-behavior: smooth;
+            background-color: #f8fafc;
+            background-image: radial-gradient(circle at 2px 2px, rgba(59, 130, 246, 0.05) 1px, transparent 0);
+            background-size: 32px 32px;
+        }
+
+        .hero-bg {
+            background: linear-gradient(rgba(15, 23, 42, 0.75), rgba(15, 23, 42, 0.9)), 
+                        url('https://i.imgur.com/Wu5g9Z9.jpeg');
+            background-size: cover;
+            background-position: center;
+            background-attachment: fixed;
+            height: 70vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .gradient-text {
+            background: linear-gradient(135deg, #3b82f6 0%, #60a5fa 50%, #a78bfa 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        /* Timeline Hierarchy */
+        .timeline-container { position: relative; max-width: 1000px; margin: 0 auto; }
+        .timeline-line {
+            position: absolute; left: 50%; width: 4px; height: 100%;
+            background: linear-gradient(to bottom, #3b82f6, #9333ea, #f59e0b, #ef4444);
+            transform: translateX(-50%); opacity: 0.2;
+        }
+
+        .timeline-item { display: flex; justify-content: space-between; width: 100%; margin-bottom: 40px; position: relative; cursor: pointer; }
+        .timeline-content {
+            width: 44%; padding: 20px; border-radius: 18px; background: white;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.03); border: 1px solid #e2e8f0; transition: all 0.3s ease;
+        }
+        .item-left { flex-direction: row-reverse; }
+        .timeline-dot {
+            position: absolute; left: 50%; width: 16px; height: 16px; background: #fff;
+            border: 3px solid #cbd5e1; border-radius: 50%; transform: translateX(-50%) translateY(20px); z-index: 10;
+        }
+
+        /* Critical Event Styling */
+        .hito-critico .timeline-content {
+            border: 2px solid #3b82f6; background: linear-gradient(165deg, #ffffff, #f0f7ff);
+            transform: scale(1.05); box-shadow: 0 10px 25px rgba(59, 130, 246, 0.1);
+        }
+        .hito-critico .timeline-dot { border-color: #3b82f6; background: #3b82f6; box-shadow: 0 0 10px rgba(59,130,246,0.5); }
+
+        /* Secondary Event (Muted) */
+        .hito-peldaño .timeline-content { opacity: 0.7; transform: scale(0.95); border-style: dashed; }
+        .hito-peldaño:hover .timeline-content { opacity: 1; transform: scale(1); }
+
+        /* Table & Cards */
+        .bench-table th { background: #0f172a; color: white; padding: 14px; font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.05em; }
+        .bench-table td { padding: 14px; border-bottom: 1px solid #f1f5f9; font-size: 0.85rem; color: #334155; }
+
+        .reveal { opacity: 0; transform: translateY(30px); transition: all 0.7s ease-out; }
+        .reveal.active { opacity: 1; transform: translateY(0); }
+
+        /* Modal Base */
+        .modal-overlay-custom {
+            display: none; position: fixed; inset: 0; background: rgba(15, 23, 42, 0.95);
+            z-index: 2000; backdrop-filter: blur(12px); justify-content: center; align-items: center; padding: 20px;
+        }
+
+        .modal-img-container {
+            width: 100%; height: 240px; background: #f1f5f9; position: relative;
+        }
+        .modal-img-container img { width: 100%; height: 100%; object-fit: cover; }
+        .modal-fade-bottom {
+            position: absolute; bottom: 0; left: 0; right: 0; height: 60px;
+            background: linear-gradient(to top, white, transparent);
+        }
+
+        /* Share Button Pulse */
+        @keyframes pulse-soft {
+            0% { box-shadow: 0 0 0 0 rgba(59, 130, 246, 0.4); }
+            70% { box-shadow: 0 0 0 10px rgba(59, 130, 246, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(59, 130, 246, 0); }
+        }
+        .btn-share { animation: pulse-soft 2s infinite; }
+
+    </style>
+</head>
+<body>
+
+    <!-- Nav -->
+    <nav class="bg-slate-900/50 backdrop-blur-md border-b border-white/10 py-3 px-8 fixed w-full top-0 z-[100]">
+        <div class="max-w-7xl mx-auto flex justify-between items-center">
+            <div class="flex items-center gap-3">
+                <img src="https://i.imgur.com/FhLfXJf.png" alt="UCE" class="h-12">
+                <div class="text-white">
+                    <h2 class="text-[14px] font-black leading-none">UNIVERSIDAD CENTRAL DEL ECUADOR</h2>
+                    <p class="text-[12px] text-blue-400 font-bold uppercase tracking-tighter">Facultad de Ingeniería y Ciencias Aplicadas</p>
+                </div>
+            </div>
+
+            <div class="flex items-center gap-4">
+                <span class="text-[10px] text-white/50 font-bold tracking-widest hidden sm:block">DIGITALIZACIÓN ESTATAL 2025</span>
+                <button onclick="toggleQRModal(true)" class="btn-share flex items-center gap-2 bg-blue-600 hover:bg-blue-500 text-white px-3 py-1.5 rounded-full transition-all group">
+                    <i class="fas fa-qrcode text-xs group-hover:rotate-12 transition-transform"></i>
+                    <span class="text-[9px] font-bold uppercase tracking-wider">Compartir</span>
+                </button>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Hero -->
+    <header class="hero-bg">
+        <div class="max-w-4xl mx-auto text-center px-6">
+            <h1 class="text-5xl md:text-7xl font-black text-white mb-6">
+                Ecuador <span class="gradient-text">Digital</span>
+            </h1>
+            <p class="text-slate-300 text-lg md:text-xl max-w-2xl mx-auto font-medium">
+                Cronología histórica, indicadores de brecha y diagnóstico del ecosistema tecnológico nacional.
+            </p>
+        </div>
+    </header>
+
+    <!-- Stats -->
+    <section class="max-w-6xl mx-auto px-6 -mt-16 relative z-20">
+        <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+            <div class="bg-white p-5 rounded-2xl shadow-xl border border-slate-100">
+                <div class="flex items-center gap-3 text-blue-600 mb-2"><i class="fas fa-wifi"></i><span class="text-[10px] font-black uppercase">Internet</span></div>
+                <h3 class="text-2xl font-black text-slate-800">76.6%</h3>
+                <p class="text-[9px] text-slate-400">Penetración nacional (INEC 2023)</p>
+            </div>
+            <div class="bg-white p-5 rounded-2xl shadow-xl border border-slate-100">
+                <div class="flex items-center gap-3 text-emerald-600 mb-2"><i class="fas fa-mobile-alt"></i><span class="text-[10px] font-black uppercase">Móvil</span></div>
+                <h3 class="text-2xl font-black text-slate-800">11.4M</h3>
+                <p class="text-[9px] text-slate-400">Líneas activas (ARCOTEL 2024)</p>
+            </div>
+            <div class="bg-white p-5 rounded-2xl shadow-xl border border-slate-100">
+                <div class="flex items-center gap-3 text-purple-600 mb-2"><i class="fas fa-signature"></i><span class="text-[10px] font-black uppercase">Firma Elec.</span></div>
+                <h3 class="text-2xl font-black text-slate-800">2M+</h3>
+                <p class="text-[9px] text-slate-400">Certificados emitidos (Proyección 2024)</p>
+            </div>
+            <div class="bg-white p-5 rounded-2xl shadow-xl border border-slate-100">
+                <div class="flex items-center gap-3 text-amber-600 mb-2"><i class="fas fa-shopping-cart"></i><span class="text-[10px] font-black uppercase">E-Commerce</span></div>
+                <h3 class="text-2xl font-black text-slate-800">$3.19B</h3>
+                <p class="text-[9px] text-slate-400">Volumen anual proyectado (CECE)</p>
+            </div>
+        </div>
+    </section>
+
+
+    <!-- Timeline -->
+    <section class="py-24 px-6">
+        <div class="max-w-4xl mx-auto text-center mb-20">
+            <h2 class="text-4xl font-black text-slate-900">Evolución Histórica</h2>
+            <p class="text-slate-500 mt-2">Desde los primeros nodos hasta la ley de transformación digital 2023.</p>
+        </div>
+
+        <div class="timeline-container">
+            <div class="timeline-line"></div>
+
+            <div class="timeline-item item-right reveal hito-critico" onclick="openModal(0)">
+                <div class="timeline-dot"></div>
+                <div class="timeline-content">
+                    <span class="text-[10px] font-bold text-blue-600 uppercase tracking-widest">🔥 Hito Fundacional</span>
+                    <h3 class="text-xl font-black text-slate-800 mt-1">1991 – 1992</h3>
+                    <p class="text-slate-500 text-xs mt-2">Primeros nodos de conexión a Internet (Ecuanex y Ecuanet). Inicio de la era digital académica.</p>
+                </div>
+            </div>
+
+            <div class="timeline-item item-left reveal hito-peldaño" onclick="openModal(1)">
+                <div class="timeline-dot"></div>
+                <div class="timeline-content">
+                    <span class="text-[10px] font-bold text-slate-400 uppercase tracking-widest">Peldaño Legal</span>
+                    <h3 class="text-lg font-bold text-slate-700 mt-1">1996</h3>
+                    <p class="text-slate-400 text-[11px] mt-2">Ley Modelo de la CNUDMI sobre Comercio Electrónico. Base internacional para leyes locales.</p>
+                </div>
+            </div>
+
+            <div class="timeline-item item-right reveal hito-critico" onclick="openModal(2)">
+                <div class="timeline-dot"></div>
+                <div class="timeline-content">
+                    <span class="text-[10px] font-bold text-blue-600 uppercase tracking-widest">🔥 Seguridad Jurídica</span>
+                    <h3 class="text-xl font-black text-slate-800 mt-1">17 Abr 2002</h3>
+                    <p class="text-slate-500 text-xs mt-2">Ley de Comercio Electrónico y Firmas Digitales (R.O. 557). Equivalencia legal al papel.</p>
+                </div>
+            </div>
+
+            <div class="timeline-item item-left reveal hito-peldaño" onclick="openModal(3)">
+                <div class="timeline-dot"></div>
+                <div class="timeline-content">
+                    <span class="text-[10px] font-bold text-slate-400 uppercase tracking-widest">Marco Complementario</span>
+                    <h3 class="text-lg font-bold text-slate-700 mt-1">2002 (Ley 67)</h3>
+                    <p class="text-slate-400 text-[11px] mt-2">Refuerzo jurídico para la expansión comercial digital en etapas tempranas.</p>
+                </div>
+            </div>
+
+            <div class="timeline-item item-right reveal hito-critico" onclick="openModal(4)">
+                <div class="timeline-dot"></div>
+                <div class="timeline-content">
+                    <span class="text-[10px] font-bold text-blue-600 uppercase tracking-widest">🔥 Derecho Constitucional</span>
+                    <h3 class="text-xl font-black text-slate-800 mt-1">2008</h3>
+                    <p class="text-slate-500 text-xs mt-2">Constitución de Montecristi reconoce las TIC como derecho estratégico y ciudadano.</p>
+                </div>
+            </div>
+
+            <div class="timeline-item item-left reveal hito-critico" onclick="openModal(5)">
+                <div class="timeline-dot"></div>
+                <div class="timeline-content">
+                    <span class="text-[10px] font-bold text-blue-600 uppercase tracking-widest">🔥 Institucionalidad</span>
+                    <h3 class="text-xl font-black text-slate-800 mt-1">13 Ago 2009</h3>
+                    <p class="text-slate-500 text-xs mt-2">Creación del MINTEL (Decreto No. 8). Rectoría oficial de la sociedad de la información.</p>
+                </div>
+            </div>
+
+            <div class="timeline-item item-right reveal hito-peldaño" onclick="openModal(6)">
+                <div class="timeline-dot"></div>
+                <div class="timeline-content">
+                    <span class="text-[10px] font-bold text-slate-400 uppercase tracking-widest">Marco Penal</span>
+                    <h3 class="text-lg font-bold text-slate-700 mt-1">2014</h3>
+                    <p class="text-slate-400 text-[11px] mt-2">Entrada del COIP: Tipificación de delitos informáticos y ciberseguridad penal.</p>
+                </div>
+            </div>
+
+            <div class="timeline-item item-left reveal hito-critico" onclick="openModal(7)">
+                <div class="timeline-dot border-red-500 bg-red-500"></div>
+                <div class="timeline-content border-red-200">
+                    <span class="text-[10px] font-bold text-red-600 uppercase tracking-widest">🔥 Gran Acelerador</span>
+                    <h3 class="text-xl font-black text-slate-800 mt-1">2020</h3>
+                    <p class="text-slate-500 text-xs mt-2">Pandemia COVID-19. Digitalización forzada del 80% de trámites y auge del teletrabajo.</p>
+                </div>
+            </div>
+
+            <div class="timeline-item item-right reveal hito-peldaño" onclick="openModal(8)">
+                <div class="timeline-dot"></div>
+                <div class="timeline-content">
+                    <span class="text-[10px] font-bold text-slate-400 uppercase tracking-widest">Privacidad</span>
+                    <h3 class="text-lg font-bold text-slate-700 mt-1">2021</h3>
+                    <p class="text-slate-400 text-[11px] mt-2">Ley Orgánica de Protección de Datos Personales. Estándar de intimidad digital.</p>
+                </div>
+            </div>
+
+            <div class="timeline-item item-left reveal hito-critico" onclick="openModal(9)">
+                <div class="timeline-dot border-purple-500 bg-purple-500"></div>
+                <div class="timeline-content border-purple-200">
+                    <span class="text-[10px] font-bold text-purple-600 uppercase tracking-widest">🔥 Era Moderna</span>
+                    <h3 class="text-xl font-black text-slate-800 mt-1">Feb 2023</h3>
+                    <p class="text-slate-500 text-xs mt-2">Ley de Transformación Digital y Audiovisual. Cero papeles y eficiencia gubernamental.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Benchmarking -->
+    <section class="max-w-7xl mx-auto py-20 px-6 bg-white rounded-[40px] shadow-sm border border-slate-100">
+        <div class="grid lg:grid-cols-2 gap-16">
+            <div class="reveal">
+                <div class="flex items-center gap-4 mb-8">
+                    <div class="w-12 h-12 bg-slate-900 rounded-xl flex items-center justify-center text-white"><i class="fas fa-balance-scale"></i></div>
+                    <div>
+                        <h2 class="text-3xl font-black text-slate-900">Benchmarking</h2>
+                        <p class="text-xs text-slate-500">Ecuador 🇪🇨 vs China 🇨🇳 (Reporte 2024)</p>
+                    </div>
+                </div>
+                <div class="overflow-hidden rounded-2xl border border-slate-200">
+                    <table class="w-full bench-table text-left">
+                        <thead>
+                            <tr><th>Indicador</th><th>Ecuador</th><th>China</th><th>Brecha</th></tr>
+                        </thead>
+                        <tbody>
+                            <tr><td class="font-bold">Acceso a Internet</td><td>~76.6%</td><td>~77.5%</td><td class="text-green-600 font-bold">Mínima</td></tr>
+                            <tr><td class="font-bold">Adopción 5G</td><td>< 1% (Pilotos)</td><td>> 45% Usuarios</td><td class="text-red-600 font-bold">Abismal</td></tr>
+                            <tr><td class="font-bold">Velocidad Móvil</td><td>22.5 Mbps</td><td>178 Mbps</td><td class="text-red-600 font-bold">8x Lento</td></tr>
+                            <tr><td class="font-bold">Identidad Digital</td><td>Firma (Token)</td><td>Biometría Facial</td><td class="text-orange-500 font-bold">En Proceso</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+                <p class="mt-6 text-sm italic text-slate-500 bg-slate-50 p-4 rounded-xl border-l-4 border-slate-300">
+                    "China ha logrado crear un ecosistema donde la vida digital y física son indistinguibles, mientras Ecuador mantiene una digitalización por 'islas'."
+                </p>
+            </div>
+
+            <div class="reveal">
+                <div class="flex items-center gap-4 mb-8">
+                    <div class="w-12 h-12 bg-red-600 rounded-xl flex items-center justify-center text-white"><i class="fas fa-stethoscope"></i></div>
+                    <div>
+                        <h2 class="text-3xl font-black text-slate-900">Diagnóstico</h2>
+                        <p class="text-xs text-slate-500">¿Somos realmente un país digitalizado?</p>
+                    </div>
+                </div>
+                <div class="space-y-4">
+                    <div class="bg-red-50 p-6 rounded-2xl border-l-8 border-red-500">
+                        <h4 class="font-black text-red-900 uppercase text-xs mb-1">Inflación Normativa</h4>
+                        <p class="text-red-800 text-sm">Leyes de primer mundo (LOPDP), pero ejecución operativa deficiente. La cultura de trámites físicos persiste.</p>
+                    </div>
+                    <div class="bg-amber-50 p-6 rounded-2xl border-l-8 border-amber-500">
+                        <h4 class="font-black text-amber-900 uppercase text-xs mb-1">Consumo vs Producción</h4>
+                        <p class="text-amber-800 text-sm">Alta digitalización para ocio y redes, pero baja para generar valor productivo (software, telemedicina avanzada).</p>
+                    </div>
+                    <div class="bg-orange-50 p-6 rounded-2xl border-l-8 border-orange-500">
+                        <h4 class="font-black text-orange-900 uppercase text-xs mb-1">Cultura de Desconfianza</h4>
+                        <p class="text-orange-800 text-sm">El "pago contra entrega" domina sobre transacciones 100% digitales debido a desconfianza sistémica.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="bg-slate-950 pt-20 pb-10 px-6">
+        <div class="max-w-4xl mx-auto text-center">
+            <img src="https://i.imgur.com/Zj87DXK.png" class="h-14 mx-auto mb-6 brightness-0 invert opacity-50">
+            <p class="text-white/30 text-[10px] font-black tracking-[0.4em] uppercase mb-12">Facultad de Ingeniería y Ciencias Aplicadas</p>
+            <div class="grid grid-cols-5 gap-2 text-white/40 text-[9px] uppercase font-bold mb-10">
+                <span>Bryan Aguirre</span><span>Lenin Burbano</span><span>Andres Martinez</span><span>Alex Morales</span><span>Galo Viturco</span>
+            </div>
+            <p class="text-white/20 text-[8px] tracking-widest">&copy; 2026 UNIVERSIDAD CENTRAL DEL ECUADOR</p>
+        </div>
+    </footer>
+
+    <!-- Modal Eventos -->
+    <div id="modal" class="modal-overlay-custom" onclick="closeModal()">
+        <div class="bg-white max-w-xl w-full rounded-3xl overflow-hidden shadow-2xl relative" onclick="event.stopPropagation()">
+            <div class="modal-img-container">
+                <img id="modal-img" src="" alt="Hito Histórico">
+                <div class="modal-fade-bottom"></div>
+            </div>
+            <div class="p-10 -mt-6 relative z-10 bg-white rounded-t-3xl">
+                <h3 id="modal-title" class="text-3xl font-black text-slate-900 mb-6">Título</h3>
+                <div id="modal-body" class="text-slate-600 space-y-4 text-sm leading-relaxed"></div>
+                <button onclick="closeModal()" class="mt-10 w-full py-4 bg-slate-900 text-white rounded-2xl font-black uppercase text-xs tracking-widest hover:bg-blue-600 transition-colors shadow-lg">Cerrar Detalle</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal QR -->
+    <div id="qr-modal" class="modal-overlay-custom" onclick="toggleQRModal(false)">
+        <div class="bg-slate-900 max-w-sm w-full rounded-[40px] p-10 shadow-2xl border border-white/10 text-center" onclick="event.stopPropagation()">
+            <div class="mb-8">
+                <div class="w-16 h-16 bg-blue-600 rounded-2xl flex items-center justify-center text-white text-3xl mx-auto mb-4">
+                    <i class="fas fa-qrcode"></i>
+                </div>
+                <h3 class="text-2xl font-black text-white">Acceso Rápido</h3>
+                <p class="text-slate-400 text-xs mt-2">Escanea para visualizar este reporte en otros dispositivos.</p>
+            </div>
+            <div class="bg-white p-6 rounded-[32px] inline-block shadow-inner mb-8">
+                <img src="https://i.imgur.com/yUAbWad.jpg" alt="QR Code" class="w-48 h-48">
+            </div>
+            <button onclick="toggleQRModal(false)" class="w-full py-4 bg-white/5 hover:bg-white/10 text-white rounded-2xl font-bold uppercase text-[10px] tracking-widest transition-colors">
+                Cerrar ventana
+            </button>
+        </div>
+    </div>
+
+    <script>
+        const timelineInfo = [
+            { title: "1991-92: El Amanecer", img: "https://i.imgur.com/EnWlkk4.jpeg", body: "Primeros nodos de conexión a Internet en Ecuador (Ecuanex y Ecuanet). Inicialmente disponibles para universidades y bancos, marcaron el inicio de la presencia digital en el país." },
+            { title: "1996: Referente CNUDMI", img: "https://i.imgur.com/V20fkTc.jpeg", body: "Adopción de la Ley Modelo sobre Comercio Electrónico. Influyó decisivamente en la legislación ecuatoriana posterior, sentando las bases globales de validez digital." },
+            { title: "2002: Pilar Maestro", img: "https://i.imgur.com/tihl5IJ.jpeg", body: "Publicación de la Ley de Comercio Electrónico y Firma Digital (R.O. 557). Es el principal hito jurídico que cimenta la seguridad y validez de los documentos digitales en Ecuador." },
+            { title: "2002: Ley 67", img: "https://i.imgur.com/av9tXAQ.jpeg", body: "Promulgación complementaria que reforzó el marco jurídico del comercio electrónico nacional en su primera etapa de expansión." },
+            { title: "2008: Derecho Estratégico", img: "https://i.imgur.com/CkChtZX.jpeg", body: "La Constitución de Montecristi incorpora el acceso a las TIC como un derecho ciudadano y sector estratégico, obligando al Estado a garantizar la conectividad universal." },
+            { title: "2009: Rectoría del MINTEL", img: "https://i.imgur.com/bBbyHOh.jpeg", body: "Establecimiento del Ministerio de Telecomunicaciones mediante Decreto No. 8. Representa la institucionalización formal del sector digital en la administración pública." },
+            { title: "2014: Justicia Cibernética", img: "https://i.imgur.com/n4Sd9yI.jpeg", body: "Entrada del COIP: Se tipifican por primera vez delitos informáticos (violación de intimidad, interceptación de datos), brindando herramientas legales contra el cibercrimen." },
+            { title: "2020: El Salto Forzado", img: "https://i.imgur.com/yzhPgEu.jpeg", body: "La pandemia COVID-19 actuó como el mayor catalizador. El comercio electrónico creció un 800% y las PYMES aceleraron su transformación digital por supervivencia." },
+            { title: "2021: Intimidad Digital", img: "https://i.imgur.com/Cgpugnc.jpeg", body: "Ley Orgánica de Protección de Datos Personales. Alinea al país con estándares internacionales (GDPR), protegiendo la autodeterminación informativa del ciudadano." },
+            { title: "2023: Estado Moderno", img: "https://i.imgur.com/LZcxw7z.jpeg", body: "Ley de Transformación Digital y Audiovisual. Moderniza la tramitología, elimina exigencias de documentos físicos y crea incentivos para la economía del conocimiento." }
+        ];
+
+        function openModal(idx) {
+            const d = timelineInfo[idx];
+            document.getElementById('modal-title').innerText = d.title;
+            document.getElementById('modal-body').innerHTML = `<p>${d.body}</p>`;
+            document.getElementById('modal-img').src = d.img;
+            document.getElementById('modal').style.display = 'flex';
+        }
+
+        function closeModal() { document.getElementById('modal').style.display = 'none'; }
+
+        function toggleQRModal(show) {
+            const modal = document.getElementById('qr-modal');
+            modal.style.display = show ? 'flex' : 'none';
+        }
+
+        function reveal() {
+            document.querySelectorAll(".reveal").forEach(r => {
+                if (r.getBoundingClientRect().top < window.innerHeight - 50) r.classList.add("active");
+            });
+        }
+        window.addEventListener("scroll", reveal);
+        window.onload = reveal;
+    </script>
+</body>
+</html>
